@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hasnainali50.github.io/quotefollow/sitemap.xml

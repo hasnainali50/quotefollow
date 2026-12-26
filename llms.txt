@@ -1,0 +1,14 @@
+# QuoteFollow
+
+> QuoteFollow is a done-for-you quote follow-up system for small commercial and office cleaning companies. It tracks sent quotes in Google Sheets and prepares polite follow-up email drafts in the owner's Gmail. The owner approves every email before it is sent.
+
+## Key facts
+- Built with Google Sheets, Gmail and Apps Script; data stays in the customer's own Google account.
+- Drafts only: nothing is sent automatically.
+- Introductory setup price: GBP 99 one-time; optional monthly support.
+- Delivered online to small cleaning companies in the United Kingdom, Australia and the Gulf region.
+
+## Pages
+- [Home, how it works, pricing, FAQ and contact](https://hasnainali50.github.io/quotefollow/)
+- [Free guide: how to follow up on a cleaning quote, with email template](https://hasnainali50.github.io/quotefollow/#guide)
+- [Quick facts](https://hasnainali50.github.io/quotefollow/#facts)
