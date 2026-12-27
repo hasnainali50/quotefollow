@@ -50,6 +50,17 @@
   @keyframes vpulse{0%{box-shadow:0 14px 40px rgba(0,0,0,.35),0 0 0 0 rgba(242,177,52,.55)}70%{box-shadow:0 14px 40px rgba(0,0,0,.35),0 0 0 28px rgba(242,177,52,0)}100%{box-shadow:0 14px 40px rgba(0,0,0,.35),0 0 0 0 rgba(242,177,52,0)}}
   @media(max-width:700px){.vplay{width:92px;height:92px}.vplay svg{width:38px;height:38px}}
   @media(prefers-reduced-motion:reduce){.vplay{animation:none}}
+  .vbar{max-width:900px;margin:14px auto 0;display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 16px;box-shadow:0 8px 24px rgba(12,59,49,.07)}
+  .vwrap.tall+.vbar{max-width:340px;flex-wrap:wrap;gap:10px 10px;padding:10px 14px}
+  .vseek{order:0;flex:1 1 auto;min-width:80px;height:28px;accent-color:var(--green);cursor:pointer;margin:0}
+  .vb{flex:0 0 auto;width:42px;height:42px;border-radius:50%;border:0;background:var(--green);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+  .vb svg{width:20px;height:20px;fill:#fff}
+  .vb:hover{filter:brightness(1.1)}
+  .vb:focus-visible,.vseek:focus-visible,.vspeed select:focus-visible{outline:3px solid #f2b134;outline-offset:2px}
+  .vtime{flex:0 0 auto;font-variant-numeric:tabular-nums;font-weight:700;color:var(--deep);font-size:15px;white-space:nowrap}
+  .vspeed{flex:0 0 auto;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--muted)}
+  .vspeed select{font:inherit;font-weight:700;color:var(--deep);border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:#fff;cursor:pointer}
+  @media(max-width:700px){.vseek{order:-1;flex:1 1 100%}.vtime{margin-right:auto}.vsl{display:none}}
   .vnote{text-align:center;color:var(--muted);font-size:14px;margin-top:14px}
   .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
 
@@ -452,8 +463,15 @@
 
 <section id="video" class="videosec">
   <div class="wrap">
-    <div class="head reveal"><span class="tag">See it in 37 seconds</span><h2>Watch how QuoteFollow works</h2><p>A short video with a voiceover. Tap play and turn your sound on.</p></div>
-    <div class="vwrap reveal" id="vwrap"><video id="qfv" playsinline preload="metadata" poster="qf-poster.jpg" aria-label="QuoteFollow explainer video, 37 seconds"><source src="qf-video.mp4" type="video/mp4"></video><button class="vplay" id="vplay" type="button" aria-label="Play the video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button><span class="vcap" id="vcap">Tap to watch with sound</span></div>
+    <div class="head reveal"><span class="tag">See it in action</span><h2>Watch how QuoteFollow works</h2><p>Tap play and turn your sound on.</p></div>
+    <div class="vwrap reveal" id="vwrap"><video id="qfv" playsinline preload="metadata" poster="qf-poster.jpg" aria-label="QuoteFollow explainer video"><source src="qf-video.mp4" type="video/mp4"></video><button class="vplay" id="vplay" type="button" aria-label="Play the video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button><span class="vcap" id="vcap">Tap to watch with sound</span></div>
+    <div class="vbar" id="vbar" role="group" aria-label="Video controls">
+      <input class="vseek" id="vseek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Seek in video">
+      <button class="vb" id="vpp" type="button" aria-label="Play or pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="vppi" d="M7 4.5v15l13-7.5z"/></svg></button>
+      <span class="vtime" id="vtime" aria-live="off">0:00 / 0:00</span>
+      <label class="vspeed"><span class="vsl">Speed</span> <select id="vspd" aria-label="Playback speed"><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option></select></label>
+      <button class="vb vm" id="vmute" type="button" aria-label="Mute or unmute"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="vmi" d="M4 9v6h4l5 4V5L8 9H4zm11.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg></button>
+    </div>
     <p class="vnote">Names and prices shown in the video are examples.</p>
   </div>
 </section>
@@ -806,14 +824,44 @@
       v.querySelector('source').src='qf-video-mobile.mp4';v.load();
     }}catch(e){}})();
 
-  // Big play button in the middle of the video
+  // Big play button + custom control bar (play, seek, time, speed, mute)
   (function(){try{
     var v=document.getElementById('qfv'),b=document.getElementById('vplay'),c=document.getElementById('vcap');
+    var seek=document.getElementById('vseek'),pp=document.getElementById('vpp'),ppi=document.getElementById('vppi'),
+        tm=document.getElementById('vtime'),spd=document.getElementById('vspd'),mu=document.getElementById('vmute'),mi=document.getElementById('vmi');
     if(!v||!b)return;
-    function hide(){b.classList.add('gone');c.classList.add('gone');v.setAttribute('controls','')}
+    var PLAY='M7 4.5v15l13-7.5z',PAUSE='M6 4h4v16H6zM14 4h4v16h-4z',VON='M4 9v6h4l5 4V5L8 9H4zm11.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z',VOFF='M4 9v6h4l5 4V5L8 9H4zm12.6 3l2.4-2.4-1.4-1.4-2.4 2.4-2.4-2.4-1.4 1.4 2.4 2.4-2.4 2.4 1.4 1.4 2.4-2.4 2.4 2.4 1.4-1.4z';
+    function f(t){t=Math.max(0,t||0);var m=Math.floor(t/60),s=Math.floor(t%60);return m+':'+(s<10?'0':'')+s}
+    function hide(){b.classList.add('gone');c.classList.add('gone')}
     function show(){b.classList.remove('gone');c.classList.remove('gone')}
-    b.addEventListener('click',function(){v.muted=false;var p=v.play();hide();if(p&&p.catch)p.catch(function(){show()})});
-    v.addEventListener('ended',function(){show();v.removeAttribute('controls');v.currentTime=0});
+    function ui(){
+      var d=v.duration||0;
+      if(d&&seek.max!=d){seek.max=d}
+      seek.value=v.currentTime;
+      tm.textContent=f(v.currentTime)+' / '+f(d);
+      ppi.setAttribute('d',v.paused?PLAY:PAUSE);
+      mi.setAttribute('d',(v.muted||v.volume===0)?VOFF:VON);
+    }
+    function toggle(){
+      if(v.paused||v.ended){v.muted=false;var p=v.play();hide();if(p&&p.catch)p.catch(function(){show()})}
+      else{v.pause()}
+    }
+    b.addEventListener('click',toggle);
+    pp.addEventListener('click',toggle);
+    v.addEventListener('click',function(){if(!b.classList.contains('gone'))return;toggle()});
+    v.addEventListener('play',function(){hide();v.playbackRate=parseFloat(spd.value)||1;ui()});
+    v.addEventListener('pause',ui);
+    v.addEventListener('timeupdate',function(){if(!seek.dataset.drag)ui()});
+    v.addEventListener('loadedmetadata',ui);
+    v.addEventListener('durationchange',ui);
+    v.addEventListener('volumechange',ui);
+    v.addEventListener('ended',function(){show();v.currentTime=0;ui()});
+    seek.addEventListener('pointerdown',function(){seek.dataset.drag='1'});
+    seek.addEventListener('pointerup',function(){delete seek.dataset.drag});
+    seek.addEventListener('input',function(){v.currentTime=parseFloat(seek.value)||0;tm.textContent=f(v.currentTime)+' / '+f(v.duration)});
+    spd.addEventListener('change',function(){v.playbackRate=parseFloat(spd.value)||1});
+    mu.addEventListener('click',function(){v.muted=!v.muted;ui()});
+    ui();
   }catch(e){}})();
 </script>
 <div id="zoom" role="dialog" aria-label="Larger picture"><b>Close ✕</b><img alt=""></div><script>
