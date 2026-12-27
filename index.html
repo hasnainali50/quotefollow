@@ -61,6 +61,11 @@
   .vspeed{flex:0 0 auto;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--muted)}
   .vspeed select{font:inherit;font-weight:700;color:var(--deep);border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:#fff;cursor:pointer}
   @media(max-width:700px){.vseek{order:-1;flex:1 1 100%}.vtime{margin-right:auto}.vsl{display:none}}
+  @property --qa{syntax:'<angle>';initial-value:0deg;inherits:false}
+  .vwrap{box-sizing:border-box;border:4px solid transparent;background:linear-gradient(#0c3b31,#0c3b31) padding-box,linear-gradient(135deg,#2aa58b,#0f5f4e) border-box;transition:box-shadow .4s}
+  .vwrap.playing{background:linear-gradient(#0c3b31,#0c3b31) padding-box,conic-gradient(from var(--qa),rgba(242,177,52,0) 0deg,#f2b134 70deg,#fff1c2 100deg,#f2b134 130deg,rgba(242,177,52,0) 200deg,rgba(42,165,139,.55) 280deg,rgba(242,177,52,0) 360deg) border-box;animation:qspin 3.4s linear infinite;box-shadow:0 0 34px rgba(242,177,52,.40),0 0 90px rgba(42,165,139,.28),0 30px 80px rgba(12,59,49,.25)}
+  @keyframes qspin{to{--qa:360deg}}
+  @media(prefers-reduced-motion:reduce){.vwrap.playing{animation:none}}
   .vnote{text-align:center;color:var(--muted);font-size:14px;margin-top:14px}
   .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
 
@@ -849,13 +854,13 @@
     b.addEventListener('click',toggle);
     pp.addEventListener('click',toggle);
     v.addEventListener('click',function(){if(!b.classList.contains('gone'))return;toggle()});
-    v.addEventListener('play',function(){hide();v.playbackRate=parseFloat(spd.value)||1;ui()});
-    v.addEventListener('pause',ui);
+    var wr=document.getElementById('vwrap');v.addEventListener('play',function(){wr.classList.add('playing');hide();v.playbackRate=parseFloat(spd.value)||1;ui()});
+    v.addEventListener('pause',function(){wr.classList.remove('playing');ui()});
     v.addEventListener('timeupdate',function(){if(!seek.dataset.drag)ui()});
     v.addEventListener('loadedmetadata',ui);
     v.addEventListener('durationchange',ui);
     v.addEventListener('volumechange',ui);
-    v.addEventListener('ended',function(){show();v.currentTime=0;ui()});
+    v.addEventListener('ended',function(){wr.classList.remove('playing');show();v.currentTime=0;ui()});
     seek.addEventListener('pointerdown',function(){seek.dataset.drag='1'});
     seek.addEventListener('pointerup',function(){delete seek.dataset.drag});
     seek.addEventListener('input',function(){v.currentTime=parseFloat(seek.value)||0;tm.textContent=f(v.currentTime)+' / '+f(v.duration)});
