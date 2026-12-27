@@ -453,7 +453,7 @@
 <section id="video" class="videosec">
   <div class="wrap">
     <div class="head reveal"><span class="tag">See it in 37 seconds</span><h2>Watch how QuoteFollow works</h2><p>A short video with a voiceover. Tap play and turn your sound on.</p></div>
-    <div class="vwrap reveal" id="vwrap"><video id="qfv" playsinline preload="metadata" poster="video/poster.jpg" aria-label="QuoteFollow explainer video, 37 seconds"><source src="video/QuoteFollow-site-video.mp4" type="video/mp4"></video><button class="vplay" id="vplay" type="button" aria-label="Play the video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button><span class="vcap" id="vcap">Tap to watch with sound</span></div>
+    <div class="vwrap reveal" id="vwrap"><video id="qfv" playsinline preload="metadata" poster="qf-poster.jpg" aria-label="QuoteFollow explainer video, 37 seconds"><source src="qf-video.mp4" type="video/mp4"></video><button class="vplay" id="vplay" type="button" aria-label="Play the video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button><span class="vcap" id="vcap">Tap to watch with sound</span></div>
     <p class="vnote">Names and prices shown in the video are examples.</p>
   </div>
 </section>
@@ -802,8 +802,8 @@
   (function(){try{
     var v=document.getElementById('qfv'),w=document.getElementById('vwrap');
     if(v&&w&&window.matchMedia&&window.matchMedia('(max-width:700px)').matches){
-      w.classList.add('tall');v.poster='video/poster-mobile.jpg';
-      v.querySelector('source').src='video/QuoteFollow-site-video-mobile.mp4';v.load();
+      w.classList.add('tall');v.poster='qf-poster-mobile.jpg';
+      v.querySelector('source').src='qf-video-mobile.mp4';v.load();
     }}catch(e){}})();
 
   // Big play button in the middle of the video
